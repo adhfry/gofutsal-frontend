@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="id" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>GoFutsal ⚽ - Booking Lapangan Cepat & Mudah</title>
+
+    <!-- Font Sporty: Rajdhani & Inter -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Rajdhani:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Inter", "sans-serif"],
+              display: ["Rajdhani", "sans-serif"],
+            },
+            colors: {
+              grass: {
+                400: "#4ade80",
+                500: "#22c55e",
+                600: "#16a34a",
+                700: "#15803d",
+                900: "#14532d",
+              },
+              carbon: {
+                800: "#1f2937",
+                900: "#111827",
+                950: "#030712",
+              },
+            },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body
+    class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col overflow-x-hidden"
+  >
+    <!-- Navbar -->
+    <nav
+      class="bg-carbon-900 text-white sticky top-0 z-50 border-b border-grass-600/30 shadow-lg"
+    >
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16 sm:h-20">
+          <!-- Logo -->
+          <a
+            href="index.html"
+            class="flex items-center gap-2 sm:gap-3 shrink-0"
+          >
+            <div
+              class="w-8 h-8 sm:w-10 sm:h-10 bg-grass-500 rounded-lg flex items-center justify-center transform -skew-x-12 shadow-[2px_2px_0px_rgba(255,255,255,0.2)]"
+            >
+              <i
+                class="ph-fill ph-soccer-ball text-xl sm:text-2xl text-carbon-900"
+              ></i>
+            </div>
+            <span
+              class="font-display text-2xl sm:text-3xl tracking-wide uppercase italic"
+              >Go<span class="text-grass-400">Futsal</span></span
+            >
+          </a>
+
+          <!-- Menu -->
+          <div class="flex items-center gap-4 sm:gap-6 shrink-0">
+            <a
+              href="#lapangan"
+              class="hidden md:block text-slate-300 hover:text-grass-400 font-semibold transition-colors uppercase tracking-wider text-sm"
+              >Daftar Lapangan</a
+            >
+            <!-- Tombol Login disesuaikan paddingnya untuk mobile -->
+            <button
+              id="btn-login"
+              class="bg-grass-500 hover:bg-grass-600 text-carbon-950 px-4 sm:px-6 py-2 rounded-md font-bold transition-all transform hover:-translate-y-0.5 uppercase tracking-wide text-xs sm:text-sm flex items-center gap-2 shadow-[4px_4px_0px_rgba(22,163,74,0.5)]"
+            >
+              <i class="ph-bold ph-sign-in text-base"></i>
+              <span class="hidden xs:inline">Masuk</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header
+      class="relative bg-carbon-900 text-white py-20 sm:py-24 md:py-32 overflow-hidden flex-shrink-0"
+    >
+      <!-- Pattern Lapangan -->
+      <div
+        class="absolute inset-0 z-0 opacity-20"
+        style="
+          background-image:
+            linear-gradient(#22c55e 1px, transparent 1px),
+            linear-gradient(90deg, #22c55e 1px, transparent 1px);
+          background-size: 50px 50px;
+        "
+      ></div>
+      <div
+        class="absolute top-0 right-0 w-[20rem] sm:w-[40rem] h-[20rem] sm:h-[40rem] bg-grass-500 rounded-full mix-blend-screen filter blur-[80px] sm:blur-[120px] opacity-20"
+      ></div>
+
+      <div
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center"
+      >
+        <span
+          class="inline-block py-1 px-3 bg-carbon-800 text-grass-400 text-[10px] sm:text-xs font-bold uppercase tracking-widest rounded-sm border border-grass-500/30 mb-4 sm:mb-6"
+        >
+          ⚽ Booking Lapangan #1 di Kota Anda
+        </span>
+        <!-- Tipografi responsif (text-4xl di mobile, text-7xl di desktop) -->
+        <h1
+          class="font-display text-4xl sm:text-5xl md:text-7xl font-bold mb-4 sm:mb-6 uppercase italic leading-none tracking-tight"
+        >
+          Main Kapan Saja,<br />
+          <span class="text-grass-400">Booking Tanpa Ribet.</span>
+        </h1>
+        <p
+          class="text-base sm:text-lg text-slate-400 mb-8 sm:mb-10 max-w-2xl mx-auto px-2 sm:px-0"
+        >
+          Cek jadwal kosong secara real-time dan amankan lapangan favorit tim
+          kamu sekarang juga. Jangan sampai keduluan tim lawan!
+        </p>
+        <!-- Tombol 100% width di mobile, auto di desktop -->
+        <a
+          href="#lapangan"
+          class="w-full sm:w-auto bg-grass-500 hover:bg-grass-400 text-carbon-950 px-6 sm:px-8 py-4 rounded-md font-bold text-base sm:text-lg transition-transform hover:-translate-y-1 flex sm:inline-flex justify-center items-center gap-2 uppercase tracking-wider shadow-[6px_6px_0px_rgba(22,163,74,0.4)]"
+        >
+          Booking Sekarang <i class="ph-bold ph-arrow-right"></i>
+        </a>
+      </div>
+    </header>
+
+    <!-- Daftar Lapangan Section -->
+    <main
+      id="lapangan"
+      class="flex-grow py-16 sm:py-20 bg-slate-50 relative z-20"
+    >
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div
+          class="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-8 sm:mb-12 gap-4"
+        >
+          <div>
+            <h2
+              class="font-display text-3xl sm:text-4xl text-carbon-900 font-bold uppercase italic"
+            >
+              Pilih Lapangan
+            </h2>
+            <p
+              class="text-slate-500 mt-1 sm:mt-2 font-medium text-sm sm:text-base"
+            >
+              Temukan lapangan dengan fasilitas terbaik untuk squad kamu.
+            </p>
+          </div>
+          <button
+            onclick="loadLapangan()"
+            class="w-full sm:w-auto justify-center bg-white sm:bg-transparent border sm:border-none border-slate-200 py-2 sm:py-0 rounded-md text-grass-600 hover:text-grass-700 font-bold flex items-center gap-2 transition-colors"
+          >
+            <i class="ph-bold ph-arrows-clockwise text-lg"></i> Segarkan Jadwal
+          </button>
+        </div>
+
+        <!-- Tempat Data Lapangan Dimuat -->
+        <div
+          id="lapangan-container"
+          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"
+        >
+          <!-- Loading State -->
+          <div class="col-span-full py-16 text-center text-slate-400">
+            <i
+              class="ph-bold ph-soccer-ball animate-spin text-4xl sm:text-5xl mb-4 text-grass-500"
+            ></i>
+            <p class="font-bold text-base sm:text-lg uppercase tracking-wide">
+              Mencari Lapangan Kosong...
+            </p>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer
+      class="bg-carbon-950 border-t border-carbon-800 py-8 sm:py-10 text-center text-slate-500 flex-shrink-0"
+    >
+      <div class="flex justify-center items-center gap-2 mb-3 sm:mb-4">
+        <i
+          class="ph-fill ph-soccer-ball text-grass-500 text-xl sm:text-2xl"
+        ></i>
+        <span
+          class="font-display text-xl sm:text-2xl text-white uppercase italic tracking-wide"
+          >Go<span class="text-grass-500">Futsal</span></span
+        >
+      </div>
+      <p class="text-xs sm:text-sm font-medium px-4">
+        &copy; 2026 GoFutsal. Dibuat oleh Ilham Maulana ICD23 - Booking Lapangan
+        Futsal Mudah & Cepat.
+      </p>
+    </footer>
+
+    <!-- Custom JS -->
+    <script src="app.js"></script>
+  </body>
+</html>

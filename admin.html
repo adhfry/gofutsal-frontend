@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Ruang Wasit 🛡️ - GoFutsal Admin</title>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Rajdhani:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Inter", "sans-serif"],
+              display: ["Rajdhani", "sans-serif"],
+            },
+            colors: {
+              grass: {
+                400: "#4ade80",
+                500: "#22c55e",
+                600: "#16a34a",
+                700: "#15803d",
+                900: "#14532d",
+              },
+              carbon: { 800: "#1f2937", 900: "#111827", 950: "#030712" },
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #f1f5f9;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+      }
+      /* Memastikan tabel bisa digeser mulus di mobile */
+      .table-responsive {
+        -webkit-overflow-scrolling: touch;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-slate-50 text-slate-800 antialiased h-screen flex overflow-hidden font-sans"
+  >
+    <!-- Mobile Overlay -->
+    <div
+      id="mobile-overlay"
+      onclick="toggleSidebar()"
+      class="fixed inset-0 bg-carbon-900/80 backdrop-blur-sm z-40 hidden transition-opacity duration-300 md:hidden"
+    ></div>
+
+    <!-- Sidebar Ruang Wasit -->
+    <aside
+      id="sidebar"
+      class="w-[280px] md:w-64 bg-carbon-950 text-white border-r border-carbon-800 shadow-2xl flex flex-col z-50 fixed inset-y-0 left-0 transform -translate-x-full md:relative md:translate-x-0 transition-transform duration-300 ease-in-out shrink-0"
+    >
+      <!-- Logo -->
+      <div
+        class="h-16 sm:h-20 flex items-center justify-between md:justify-center border-b border-carbon-800 px-5 sm:px-6 shrink-0 relative overflow-hidden"
+      >
+        <div
+          class="absolute inset-0 z-0 opacity-10"
+          style="
+            background-image:
+              linear-gradient(#22c55e 1px, transparent 1px),
+              linear-gradient(90deg, #22c55e 1px, transparent 1px);
+            background-size: 20px 20px;
+          "
+        ></div>
+        <div class="flex items-center gap-3 relative z-10">
+          <i
+            class="ph-fill ph-shield-star text-2xl sm:text-3xl text-grass-500"
+          ></i>
+          <span
+            class="font-display text-xl sm:text-2xl tracking-wide uppercase italic"
+            >Go<span class="text-grass-400">Futsal</span></span
+          >
+        </div>
+        <!-- Tombol Close diperbesar target sentuhnya -->
+        <button
+          onclick="toggleSidebar()"
+          class="md:hidden text-slate-400 hover:text-white transition-colors relative z-10 p-2 -mr-2 rounded-md focus:outline-none focus:ring-1 focus:ring-slate-500"
+        >
+          <i class="ph-bold ph-x text-2xl"></i>
+        </button>
+      </div>
+
+      <!-- Menu Navigasi -->
+      <nav class="flex-grow p-4 space-y-2 overflow-y-auto">
+        <p
+          class="text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-widest mb-3 px-2"
+        >
+          Panel Wasit
+        </p>
+        <button
+          onclick="switchTab('booking')"
+          id="tab-booking"
+          class="w-full flex items-center gap-3 px-4 py-3 bg-grass-500 text-carbon-950 rounded-md font-bold transition-all shadow-[4px_4px_0px_rgba(34,197,94,0.3)] uppercase tracking-wider text-xs sm:text-sm"
+        >
+          <i class="ph-bold ph-whistle text-lg sm:text-xl"></i> Jadwal Masuk
+        </button>
+        <button
+          onclick="switchTab('lapangan')"
+          id="tab-lapangan"
+          class="w-full flex items-center gap-3 px-4 py-3 text-slate-400 hover:text-white hover:bg-carbon-800 rounded-md font-bold transition-all uppercase tracking-wider text-xs sm:text-sm mt-2"
+        >
+          <i class="ph-bold ph-strategy text-lg sm:text-xl"></i> Kelola Lapangan
+        </button>
+      </nav>
+
+      <!-- Tombol Logout -->
+      <div class="p-4 border-t border-carbon-800 shrink-0 pb-safe">
+        <button
+          onclick="prosesLogout()"
+          class="w-full flex items-center justify-center gap-2 px-4 py-3 text-red-400 bg-red-400/10 hover:bg-red-400/20 border border-red-400/20 rounded-md font-bold transition-all uppercase tracking-wider text-xs sm:text-sm"
+        >
+          <i class="ph-bold ph-sign-out text-lg"></i> Keluar Lapangan
+        </button>
+      </div>
+    </aside>
+
+    <!-- Area Utama -->
+    <main class="flex-grow flex flex-col min-w-0 h-full relative">
+      <!-- Header Konten -->
+      <header
+        class="h-16 sm:h-20 bg-white shadow-sm flex items-center px-4 sm:px-8 z-30 shrink-0 gap-3 border-b border-slate-200"
+      >
+        <!-- Target sentuh hamburger diperbesar -->
+        <button
+          onclick="toggleSidebar()"
+          class="md:hidden text-carbon-900 hover:text-grass-600 transition-colors focus:outline-none p-2 -ml-2 rounded-md"
+        >
+          <i class="ph-bold ph-list text-2xl"></i>
+        </button>
+        <!-- Mencegah judul turun ke bawah dengan truncate -->
+        <h1
+          id="header-title"
+          class="font-display font-bold text-xl sm:text-2xl lg:text-3xl text-carbon-900 uppercase italic truncate"
+        >
+          📋 Daftar Booking Masuk
+        </h1>
+      </header>
+
+      <!-- Area Scroll Konten -->
+      <div class="p-4 sm:p-6 lg:p-8 overflow-y-auto flex-grow pb-24">
+        <!-- SECTION 1: BOOKING MASUK -->
+        <section id="section-booking" class="space-y-6 block">
+          <div
+            class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col"
+          >
+            <div class="overflow-x-auto table-responsive w-full">
+              <!-- min-w diatur agar tabel bisa di-scroll menyamping dan rapi -->
+              <table class="w-full text-left border-collapse min-w-[700px]">
+                <thead>
+                  <tr
+                    class="bg-carbon-900 text-white text-[10px] sm:text-xs uppercase tracking-wider"
+                  >
+                    <th class="px-4 sm:px-6 py-3 sm:py-4 font-bold">
+                      Kapten / Tim
+                    </th>
+                    <th class="px-4 sm:px-6 py-3 sm:py-4 font-bold">
+                      Lapangan
+                    </th>
+                    <th class="px-4 sm:px-6 py-3 sm:py-4 font-bold">
+                      Jadwal Main
+                    </th>
+                    <th class="px-4 sm:px-6 py-3 sm:py-4 font-bold">Status</th>
+                    <th class="px-4 sm:px-6 py-3 sm:py-4 font-bold text-right">
+                      Aksi (Wasit)
+                    </th>
+                  </tr>
+                </thead>
+                <tbody
+                  id="table-booking"
+                  class="text-xs sm:text-sm divide-y divide-slate-100"
+                >
+                  <!-- Data diisi oleh jQuery -->
+                  <tr>
+                    <td
+                      colspan="5"
+                      class="px-6 py-12 text-center text-slate-400"
+                    >
+                      <i
+                        class="ph-bold ph-spinner animate-spin text-3xl sm:text-4xl mb-2"
+                      ></i>
+                      <p>Mengecek jadwal pertandingan...</p>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 2: KELOLA LAPANGAN -->
+        <section id="section-lapangan" class="space-y-6 hidden">
+          <div
+            class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-4 sm:p-6 rounded-xl border border-slate-200 shadow-sm"
+          >
+            <div class="w-full sm:w-auto">
+              <h3 class="font-bold text-lg text-carbon-900">Daftar Lapangan</h3>
+              <p class="text-slate-500 text-xs sm:text-sm mt-1">
+                Kelola tipe lapangan dan harga sewa per jam.
+              </p>
+            </div>
+            <!-- Tombol full width di HP -->
+            <button
+              onclick="tambahLapanganModal()"
+              class="w-full sm:w-auto bg-carbon-900 hover:bg-carbon-800 text-grass-400 px-4 sm:px-6 py-2.5 sm:py-3 rounded-md font-bold flex items-center justify-center gap-2 transition-all uppercase tracking-wider text-xs sm:text-sm shadow-[4px_4px_0px_#4ade80]"
+            >
+              <i class="ph-bold ph-plus"></i> Tambah Lapangan
+            </button>
+          </div>
+
+          <div
+            id="grid-lapangan"
+            class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6"
+          >
+            <!-- Data lapangan akan diisi oleh jQuery -->
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script>
+      const API_URL = "https://api.ilhammaulana.pentastic.my.id/api";
+      let authToken = localStorage.getItem("gofutsal_token");
+      let userData = JSON.parse(localStorage.getItem("gofutsal_user"));
+
+      // Setup global AJAX jQuery
+      $.ajaxSetup({
+        headers: { Accept: "application/json" },
+        beforeSend: function (xhr) {
+          if (authToken)
+            xhr.setRequestHeader("Authorization", "Bearer " + authToken);
+        },
+      });
+
+      // Cek Keamanan Admin
+      if (!authToken || !userData || userData.role !== "admin") {
+        Swal.fire({
+          icon: "error",
+          title: "Kartu Merah! 🟥",
+          text: "Kamu bukan Wasit/Admin! Dilarang masuk.",
+          confirmButtonColor: "#ef4444",
+          allowOutsideClick: false,
+        }).then(() => {
+          window.location.href = "index.html";
+        });
+      }
+
+      $(document).ready(function () {
+        loadBookings();
+      });
+
+      // 📱 Toggle Sidebar Mobile (Menampilkan & Menyembunyikan dengan mulus)
+      function toggleSidebar() {
+        $("#sidebar").toggleClass("-translate-x-full");
+        $("#mobile-overlay").fadeToggle(300).toggleClass("hidden");
+        // Cegah body scrolling saat menu sidebar terbuka di HP
+        if (!$("#sidebar").hasClass("-translate-x-full")) {
+          $("body").css("overflow", "hidden");
+        } else {
+          $("body").css("overflow", "");
+        }
+      }
+
+      // 🏟️ Navigasi Tab
+      function switchTab(tabName) {
+        const activeClassBtn =
+          "bg-grass-500 text-carbon-950 shadow-[4px_4px_0px_rgba(34,197,94,0.3)]";
+        const inactiveClassBtn =
+          "text-slate-400 hover:text-white hover:bg-carbon-800 shadow-none";
+
+        if (tabName === "booking") {
+          $("#section-booking").show();
+          $("#section-lapangan").hide();
+          $("#header-title").html("📋 Daftar Booking Masuk");
+
+          $("#tab-booking")
+            .removeClass(inactiveClassBtn)
+            .addClass(activeClassBtn);
+          $("#tab-lapangan")
+            .removeClass(activeClassBtn)
+            .addClass(inactiveClassBtn);
+          loadBookings();
+        } else {
+          $("#section-booking").hide();
+          $("#section-lapangan").show();
+          $("#header-title").html("🏟️ Kelola Lapangan");
+
+          $("#tab-lapangan")
+            .removeClass(inactiveClassBtn)
+            .addClass(activeClassBtn);
+          $("#tab-booking")
+            .removeClass(activeClassBtn)
+            .addClass(inactiveClassBtn);
+          loadLapangans();
+        }
+        // Tutup sidebar otomatis di mobile setelah klik menu
+        if (window.innerWidth < 768) toggleSidebar();
+      }
+
+      // ==========================================
+      // 📋 FUNGSI BOOKING (WASIT)
+      // ==========================================
+      function loadBookings() {
+        $.ajax({
+          url: API_URL + "/bookings",
+          type: "GET",
+          success: function (response) {
+            let bookings = response.data;
+            let html = "";
+            if (bookings.length === 0) {
+              html = `<tr><td colspan="5" class="px-6 py-12 text-center text-slate-400">Belum ada tim yang booking nih.</td></tr>`;
+            } else {
+              $.each(bookings, function (index, b) {
+                let totalRp = new Intl.NumberFormat("id-ID", {
+                  style: "currency",
+                  currency: "IDR",
+                  maximumFractionDigits: 0,
+                }).format(b.total_harga);
+
+                // Badge Status Responsif
+                let statusBadge = "";
+                if (b.status === "pending")
+                  statusBadge = `<span class="bg-yellow-100 text-yellow-700 px-2 py-1 rounded text-[10px] sm:text-xs font-bold uppercase whitespace-nowrap inline-block"><i class="ph-bold ph-clock"></i> Menunggu</span>`;
+                else if (b.status === "confirmed")
+                  statusBadge = `<span class="bg-green-100 text-green-700 px-2 py-1 rounded text-[10px] sm:text-xs font-bold uppercase whitespace-nowrap inline-block"><i class="ph-bold ph-check"></i> Disetujui</span>`;
+                else
+                  statusBadge = `<span class="bg-red-100 text-red-700 px-2 py-1 rounded text-[10px] sm:text-xs font-bold uppercase whitespace-nowrap inline-block"><i class="ph-bold ph-x"></i> Dibatalkan</span>`;
+
+                // Action Buttons (Hanya tampil jika pending)
+                let actionBtns = "";
+                if (b.status === "pending") {
+                  actionBtns = `
+                                    <div class="flex items-center justify-end gap-1 sm:gap-2">
+                                        <button onclick="updateStatusBooking(${b.id}, 'confirmed')" class="bg-grass-500 hover:bg-grass-600 text-white p-1.5 sm:p-2 rounded focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-grass-500" title="Setujui"><i class="ph-bold ph-check"></i></button>
+                                        <button onclick="updateStatusBooking(${b.id}, 'cancelled')" class="bg-red-500 hover:bg-red-600 text-white p-1.5 sm:p-2 rounded focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-red-500" title="Batalkan"><i class="ph-bold ph-x"></i></button>
+                                    </div>
+                                `;
+                }
+
+                html += `
+                                <tr class="hover:bg-slate-50 transition-colors border-b border-slate-100 last:border-b-0">
+                                    <td class="px-4 sm:px-6 py-3 sm:py-4 whitespace-nowrap">
+                                        <p class="font-bold text-carbon-900">${b.user.name}</p>
+                                        <p class="text-[10px] sm:text-xs text-slate-500">${b.user.email}</p>
+                                    </td>
+                                    <td class="px-4 sm:px-6 py-3 sm:py-4 font-bold text-carbon-800 whitespace-nowrap">${b.lapangan.nama_lapangan}</td>
+                                    <td class="px-4 sm:px-6 py-3 sm:py-4 whitespace-nowrap">
+                                        <p class="text-xs sm:text-sm font-bold text-carbon-900">${b.tanggal_main}</p>
+                                        <p class="text-[10px] sm:text-xs text-slate-500">${b.jam_mulai} - ${b.jam_selesai} WIB</p>
+                                        <p class="text-[10px] sm:text-xs font-bold text-grass-600 mt-0.5 sm:mt-1">${totalRp}</p>
+                                    </td>
+                                    <td class="px-4 sm:px-6 py-3 sm:py-4">${statusBadge}</td>
+                                    <td class="px-4 sm:px-6 py-3 sm:py-4 text-right">${actionBtns}</td>
+                                </tr>`;
+              });
+            }
+            $("#table-booking").html(html);
+          },
+        });
+      }
+
+      function updateStatusBooking(id, status) {
+        Swal.fire({
+          title:
+            status === "confirmed" ? "Setujui Jadwal?" : "Batalkan Jadwal?",
+          icon: status === "confirmed" ? "question" : "warning",
+          showCancelButton: true,
+          confirmButtonColor: status === "confirmed" ? "#22c55e" : "#ef4444",
+          confirmButtonText: "Ya, Proses!",
+          cancelButtonText: "Batal",
+        }).then((result) => {
+          if (result.isConfirmed) {
+            Swal.fire({
+              title: "Memproses peluit...",
+              didOpen: () => Swal.showLoading(),
+            });
+            $.ajax({
+              url: API_URL + `/bookings/${id}/status`,
+              type: "PUT",
+              data: { status: status },
+              success: function (response) {
+                Swal.fire({
+                  icon: "success",
+                  title: "Berhasil!",
+                  text: "Status diperbarui.",
+                  timer: 1500,
+                  showConfirmButton: false,
+                });
+                loadBookings();
+              },
+              error: function (xhr) {
+                Swal.fire({
+                  icon: "error",
+                  title: "Gagal",
+                  text: xhr.responseJSON?.message || "Terjadi kesalahan.",
+                });
+              },
+            });
+          }
+        });
+      }
+
+      // ==========================================
+      // 🏟️ FUNGSI LAPANGAN (CRUD)
+      // ==========================================
+      function loadLapangans() {
+        $("#grid-lapangan").html(
+          `<div class="col-span-full py-12 text-center text-slate-400"><i class="ph-bold ph-spinner animate-spin text-4xl mb-2"></i><p>Memuat lapangan...</p></div>`,
+        );
+
+        $.ajax({
+          url: API_URL + "/lapangans",
+          type: "GET",
+          success: function (response) {
+            let lapangans = response.data;
+            let html = "";
+            if (lapangans.length === 0) {
+              html = `<div class="col-span-full py-12 text-center text-slate-400 font-bold">Belum ada lapangan yang didaftarkan.</div>`;
+            } else {
+              $.each(lapangans, function (index, lap) {
+                let hargaRp = new Intl.NumberFormat("id-ID", {
+                  style: "currency",
+                  currency: "IDR",
+                  maximumFractionDigits: 0,
+                }).format(lap.harga_per_jam);
+                let imageUrl = lap.foto_url
+                  ? lap.foto_url
+                  : "https://placehold.co/600x400/1f2937/4ade80?text=FOTO+LAPANGAN";
+
+                html += `
+                                <div class="bg-white rounded-xl border-2 border-slate-100 overflow-hidden flex flex-col h-full shadow-sm relative group">
+                                    <div class="h-32 sm:h-40 bg-slate-200 relative shrink-0">
+                                        <img src="${imageUrl}" class="w-full h-full object-cover">
+                                        <!-- Tombol hapus diperbesar untuk HP -->
+                                        <button onclick="hapusLapangan(${lap.id})" class="absolute top-2 right-2 bg-red-500 hover:bg-red-600 text-white w-8 sm:w-10 h-8 sm:h-10 rounded-md flex items-center justify-center shadow-md focus:outline-none focus:ring-2 focus:ring-red-500 transition-transform active:scale-95">
+                                            <i class="ph-bold ph-trash text-lg sm:text-xl"></i>
+                                        </button>
+                                        <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-carbon-900 to-transparent p-3 sm:p-4 pt-8">
+                                            <p class="text-white font-bold font-display text-lg sm:text-xl tracking-wide line-clamp-1">${lap.nama_lapangan}</p>
+                                        </div>
+                                    </div>
+                                    <div class="p-3 sm:p-4 flex flex-col flex-grow">
+                                        <p class="text-slate-500 text-xs sm:text-sm mb-3 flex-grow line-clamp-2">${lap.deskripsi}</p>
+                                        <p class="text-carbon-900 font-bold bg-slate-100 p-2 rounded-md text-center border border-slate-200 text-sm sm:text-base">${hargaRp} / Jam</p>
+                                    </div>
+                                </div>`;
+              });
+            }
+            $("#grid-lapangan").html(html);
+          },
+        });
+      }
+
+      function tambahLapanganModal() {
+        Swal.fire({
+          title:
+            '<span class="font-display uppercase italic">Tambah Lapangan</span>',
+          html: `
+                    <div class="space-y-3 text-left font-sans px-1">
+                        <div>
+                            <label class="block text-[10px] sm:text-xs font-bold text-slate-500 mb-1">Nama Lapangan</label>
+                            <input type="text" id="lap-nama" class="w-full px-3 sm:px-4 py-2 sm:py-2.5 border border-slate-300 rounded focus:border-grass-500 outline-none text-sm" placeholder="Cth: Vinyl A">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] sm:text-xs font-bold text-slate-500 mb-1">Fasilitas / Deskripsi</label>
+                            <textarea id="lap-deskripsi" rows="2" class="w-full px-3 sm:px-4 py-2 sm:py-2.5 border border-slate-300 rounded focus:border-grass-500 outline-none resize-none text-sm" placeholder="Tulis fasilitas di sini..."></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] sm:text-xs font-bold text-slate-500 mb-1">Harga per Jam (Rp)</label>
+                            <input type="number" id="lap-harga" class="w-full px-3 sm:px-4 py-2 sm:py-2.5 border border-slate-300 rounded focus:border-grass-500 outline-none text-sm" placeholder="Cth: 150000">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] sm:text-xs font-bold text-slate-500 mb-1">Foto Lapangan (Opsional)</label>
+                            <input type="file" id="lap-foto" accept="image/*" class="w-full text-xs sm:text-sm text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded file:border-0 file:bg-slate-100 file:text-slate-700">
+                        </div>
+                    </div>`,
+          confirmButtonText: "SIMPAN LAPANGAN",
+          confirmButtonColor: "#111827",
+          showCancelButton: true,
+          cancelButtonText: "Batal",
+          preConfirm: () => {
+            const nama = $("#lap-nama").val();
+            const deskripsi = $("#lap-deskripsi").val();
+            const harga = $("#lap-harga").val();
+            const foto = document.getElementById("lap-foto").files[0];
+            if (!nama || !deskripsi || !harga)
+              Swal.showValidationMessage(
+                `Harap isi nama, deskripsi, dan harga!`,
+              );
+            return {
+              nama_lapangan: nama,
+              deskripsi,
+              harga_per_jam: harga,
+              foto,
+            };
+          },
+        }).then((result) => {
+          if (result.isConfirmed) prosesTambahLapangan(result.value);
+        });
+      }
+
+      function prosesTambahLapangan(data) {
+        Swal.fire({
+          title: "Membangun...",
+          allowOutsideClick: false,
+          didOpen: () => Swal.showLoading(),
+        });
+
+        let formData = new FormData();
+        formData.append("nama_lapangan", data.nama_lapangan);
+        formData.append("deskripsi", data.deskripsi);
+        formData.append("harga_per_jam", data.harga_per_jam);
+        if (data.foto) formData.append("foto", data.foto);
+
+        $.ajax({
+          url: API_URL + "/lapangans",
+          type: "POST",
+          data: formData,
+          processData: false,
+          contentType: false,
+          success: function (res) {
+            Swal.fire({
+              icon: "success",
+              title: "Goal!",
+              text: res.message,
+              confirmButtonColor: "#22c55e",
+            });
+            loadLapangans();
+          },
+          error: function (xhr) {
+            Swal.fire({
+              icon: "error",
+              title: "Gagal",
+              text: xhr.responseJSON?.message || "Cek form kembali.",
+            });
+          },
+        });
+      }
+
+      function hapusLapangan(id) {
+        Swal.fire({
+          title: "Hancurkan Lapangan?",
+          text: "Data ini tidak bisa dikembalikan!",
+          icon: "warning",
+          showCancelButton: true,
+          confirmButtonColor: "#ef4444",
+          confirmButtonText: "Ya, Hapus!",
+          cancelButtonText: "Batal",
+        }).then((result) => {
+          if (result.isConfirmed) {
+            $.ajax({
+              url: API_URL + "/lapangans/" + id,
+              type: "DELETE",
+              success: function (res) {
+                Swal.fire({
+                  icon: "success",
+                  title: "Dihapus!",
+                  timer: 1500,
+                  showConfirmButton: false,
+                });
+                loadLapangans();
+              },
+            });
+          }
+        });
+      }
+
+      // ==========================================
+      // 🚪 FUNGSI KELUAR
+      // ==========================================
+      function prosesLogout() {
+        Swal.fire({
+          title: "Peluit Panjang...",
+          didOpen: () => Swal.showLoading(),
+        });
+        $.ajax({
+          url: API_URL + "/logout",
+          type: "POST",
+          success: function () {
+            localStorage.clear();
+            window.location.href = "index.html";
+          },
+          error: function () {
+            localStorage.clear();
+            window.location.href = "index.html";
+          },
+        });
+      }
+    </script>
+  </body>
+</html>
